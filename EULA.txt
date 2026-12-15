@@ -1,0 +1,78 @@
+END-USER LICENSE AGREEMENT (EULA) FOR FIRMWARE UPGRADE ORCHESTRATOR
+================================================================================
+IMPORTANT: PLEASE READ THE TERMS AND CONDITIONS OF THIS LICENSE AGREEMENT 
+CAREFULLY BEFORE INSTALLING, COPYING, OR USING FIRMWARE UPGRADE ORCHESTRATOR.
+
+Copyright (c) 2026 Yash Nalawde. All rights reserved.
+Official Distribution Channel: https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator
+================================================================================
+
+1. GRANT OF LICENSE (CLOSED SOURCE FREEWARE)
+Yash Nalawde ("Licensor") hereby grants you a personal, non-exclusive, 
+non-transferable, royalty-free license to download, install, and run the 
+official binary releases of Firmware Upgrade Orchestrator ("Software") for 
+both commercial and personal use, including enterprise switch upgrades, 
+factory provisioning, consulting engagements, and internal evaluations.
+
+2. RESTRICTIONS
+a. Proprietary & Closed Source: The Software is protected by copyright and 
+   intellectual property laws. The Software is licensed as compiled binary 
+   freeware. You shall not decompile, disassemble, reverse engineer, decrypt, 
+   or attempt to derive the source code of the Software or any portion thereof,
+   except to the extent permitted by mandatory applicable law.
+b. No Resale or White-Labeling: You may not sell, rent, lease, sub-license, or 
+   charge commercial fees for the distribution of the Software binary, installer, 
+   or documentation without prior written permission from the Licensor.
+c. Integrity & Notices: You may not modify, alter, or remove any copyright 
+   notices, branding, digital signatures, or proprietary markings from the 
+   Software, its setup packages, or its generated output files and logs.
+d. Unmodified Redistribution: Redistribution of the official, unmodified 
+   binary installers and zip packages is permitted provided that this EULA 
+   remains attached and full credit is attributed to the Licensor.
+
+3. DEVICE CHANGES & MAINTENANCE RESPONSIBILITY
+Firmware Upgrade Orchestrator changes network devices. When you confirm a 
+reviewed plan or start Zero-Touch Provisioning, the Software transfers 
+software images, installs them, and reboots switches, and its built-in DHCP, 
+HTTP and TFTP services answer requests on the selected network interface. 
+You are responsible for choosing the correct images, checksums, targets, 
+interface and address pool, for running changes inside an approved maintenance 
+window, and for keeping console access available for recovery. Test every 
+image and procedure in a lab before using it in production.
+
+4. CREDENTIAL PRIVACY & TELEMETRY
+Saved credentials in the application vault are encrypted locally on the host 
+machine using authenticated AES-256-GCM encryption with PBKDF2-SHA256 key 
+derivation governed by a user-defined master password. No unencrypted 
+credentials, keys, or passwords are stored in plaintext by the vault. 
+Factory provisioning necessarily serves the bootstrap username and password 
+you enter to switches in the reviewed DHCP pool. No credentials, device 
+configurations, images, or customer telemetry are ever transmitted to the 
+Licensor or third parties. The only outbound request the Software makes on 
+its own is an update check against the official GitHub release channel.
+
+5. DISCLAIMER OF WARRANTIES
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY 
+KIND, EITHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING, WITHOUT 
+LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR 
+PURPOSE, AND NON-INFRINGEMENT. LICENSOR DOES NOT WARRANT THAT THE FUNCTIONS 
+CONTAINED IN THE SOFTWARE WILL MEET YOUR REQUIREMENTS OR THAT THE OPERATION OF 
+THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE.
+
+6. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL YASH 
+NALAWDE, HIS CONTRIBUTORS, OR AFFILIATES BE LIABLE FOR ANY SPECIAL, INCIDENTAL, 
+INDIRECT, OR CONSEQUENTIAL DAMAGES WHATSOEVER (INCLUDING, WITHOUT LIMITATION, 
+DAMAGES FOR LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, NETWORK OUTAGES, 
+DEVICES THAT FAIL TO BOOT, LOSS OF DATA, OR ANY OTHER PECUNIARY LOSS) ARISING 
+OUT OF THE USE OF OR INABILITY TO USE THE SOFTWARE, EVEN IF LICENSOR HAS BEEN 
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+7. GOVERNING LAW
+This Agreement shall be governed by and construed in accordance with the laws of 
+India, without giving effect to any principles of conflicts of law.
+
+================================================================================
+For licensing inquiries, bug reporting, or platform requests:
+https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/issues
+================================================================================
