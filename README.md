@@ -2,7 +2,7 @@
 
 # Firmware Upgrade Orchestrator
 
-[![Release Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](CHANGELOG.md)
+[![Release Version](https://img.shields.io/badge/version-3.1.1-blue.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20|%2011-lightgrey.svg)](#downloads)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-green.svg)](EULA.txt)
 [![Author](https://img.shields.io/badge/developer-Yash%20Nalawde-orange.svg)](#author)
@@ -18,11 +18,10 @@ Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, 
 *Upgrade & Provisioning in v3.1.0, with synthetic device rows. Two switches are at the target version, two are mid-upgrade, and one is blocked by the reachability guard. Read the Stage and Detail columns before you close a maintenance window.*
 
 > [!NOTE]
-> **What's New in v3.1.0** (10 December 2026)
-> - **Native Windows app**: a redesigned Fluent interface with Dark, Light and System themes, UI scaling and keyboard zoom, matching Bulk Switch Backup Pro and Network Health Reporter.
-> - **Encrypted credential vault with failover**: save logins once and let inspections and upgrades try them in order when the primary login is rejected.
-> - **Subnets, ranges and neighbor discovery**: enter CIDR blocks and ranges, import lists, or crawl CDP and LLDP neighbors from a seed switch.
-> - **Automatic, verified updates**: the app checks for new releases at startup, shows an update pill in the title bar, and installs SHA-256-verified updates silently.
+> **What's New in v3.1.1** (15 December 2026)
+> - **Factory ZTP that completes**: the ZTP script now gets its expected MD5, finds the DHCP interface (including Gi0/0 in Mgmt-vrf), and saves only after the image verifies, so a failed switch retries on its next boot.
+> - **DHCP that reaches the laptop**: replies always name the laptop as the gateway, go out on the selected adapter, can be limited to Cisco ZTP clients, and a warning appears when no request arrives within 2 minutes.
+> - **Follow-through after ZTP**: the app keeps checking each switch until it reports the target version, then removes the temporary install applet and laptop route and saves.
 >
 > See the full [Changelog](CHANGELOG.md) for complete release details.
 
@@ -46,10 +45,10 @@ Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, 
 
 Install the app on the Windows laptop you connect to the switches. Everything needed to run it is included; no separate .NET runtime is required.
 
-| Package | Download from the v3.1.0 release | How to start |
+| Package | Download from the v3.1.1 release | How to start |
 | --- | --- | --- |
-| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.0/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
-| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.0/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
+| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
+| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
 
 ### System requirements
 
@@ -64,13 +63,13 @@ Install the app on the Windows laptop you connect to the switches. Everything ne
 <details>
 <summary>Verify the installer download</summary>
 
-Compare the installer hash with the `sha256` field in the [v3.1.0 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.0/update_manifest.json):
+Compare the installer hash with the `sha256` field in the [v3.1.1 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/update_manifest.json):
 
 ```powershell
 Get-FileHash .\FirmwareUpgradeOrchestrator_Setup.exe -Algorithm SHA256
 ```
 
-The v3.1.0 installer is not code-signed, so Windows SmartScreen may show an Unknown Publisher warning.
+The v3.1.1 installer is not code-signed, so Windows SmartScreen may show an Unknown Publisher warning.
 
 </details>
 
@@ -124,11 +123,11 @@ Every SSH session first runs `pnpa service discovery stop`, so the Plug and Play
 Factory ZTP gives factory-default switches an address, a bootstrap login and the reviewed image, then lets them install and reboot on their own.
 
 1. Connect the laptop to an isolated provisioning VLAN or switch with a static address, for example `10.20.30.2/24`.
-2. In **Factory ZTP Network**, enter a DHCP pool on the same subnet that excludes the laptop (up to 1,024 addresses), the subnet mask, and optionally a gateway, DNS server, bootstrap domain and hostname prefix.
+2. In **Factory ZTP Network**, enter a DHCP pool on the same subnet that excludes the laptop (up to 1,024 addresses), the subnet mask, and optionally a DNS server, bootstrap domain and hostname prefix. The laptop is always handed out as the gateway, so an unmanaged or L2 switch between the laptop and the new switches is fine. By default only Cisco ZTP clients (DHCP option 60) get a lease.
 3. Enter the bootstrap **Username** and **Password** under **SSH Credentials**. ZTP configures this local login on each switch so the app can check it after reboot.
 4. Click **Factory ZTP...**, read the summary of interface, pool, image and target, and confirm.
-5. Power on the switches. Each lease appears as a row with its MAC address. On the switch, Guest Shell stops PnP discovery, enables SSH, adds a direct route back to the laptop, downloads and installs the image, and reboots.
-6. After the reboot, the app logs in through the reachability guard and records the version. Click **Stop Services** when every switch has reported.
+5. Power on the switches. Each lease appears as a row with its MAC address. On the switch, Guest Shell finds the interface that got the DHCP address (Vlan1, or GigabitEthernet0/0 in Mgmt-vrf), stops PnP discovery, enables SSH, adds a direct route back to the laptop, downloads and verifies the image, saves, then installs and reboots. If anything fails before the image is verified, nothing is saved and the switch runs ZTP again on its next boot.
+6. The app keeps checking each switch until it reports the target version, then removes the temporary install applet and laptop route and saves. Click **Stop Services** when every switch has reported.
 
 > [!WARNING]
 > ZTP answers DHCP requests on the selected interface. Never start it on a production user or management VLAN. The bootstrap script that switches download contains the bootstrap login you entered.

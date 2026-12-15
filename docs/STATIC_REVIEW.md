@@ -27,11 +27,15 @@ There is no guessed gateway or unrelated default-route modification. Route
 configuration errors block progression. Managed connections save an explicitly
 configured route before later reboot-sensitive work.
 
-The embedded Cisco Guest Shell template calls its guard before its first `show`
-command and again before install/base-config completion. A laptop-side reconnect
-cannot repair a device that is already unreachable. The route is not saved early
-in factory ZTP, because creating startup-config before the install could suppress
-the second factory-ZTP run. The final base configuration saves it. `cli` Python
+The embedded Cisco Guest Shell template first detects the interface holding the
+laptop-subnet DHCP address (and its VRF), then calls its guard before `show version`
+and again before install/base-config completion. DHCP always names the laptop as
+router (options 3/54/66/150, siaddr), so no DHCP-installed /32 can point elsewhere. A laptop-side reconnect
+cannot repair a device that is already unreachable. Factory ZTP saves only on the
+target-version exit or after the image MD5 passes; any earlier failure leaves
+startup-config empty so ZTP reruns on the next boot. The EEM install applet is
+configured after that save, and the host post-check removes the applet and the
+laptop /32 route once the target version is observed. `cli` Python
 is retained only for this on-device dependency. Reference Python connection,
 post-check and ZTP entry points also receive a fail-closed PnP stop prerequisite;
 they are not used by the native desktop.
