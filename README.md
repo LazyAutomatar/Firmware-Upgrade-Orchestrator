@@ -2,7 +2,7 @@
 
 # Firmware Upgrade Orchestrator
 
-[![Release Version](https://img.shields.io/badge/version-3.1.1-blue.svg)](CHANGELOG.md)
+[![Release Version](https://img.shields.io/badge/version-3.1.2-blue.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20|%2011-lightgrey.svg)](#downloads)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-green.svg)](EULA.txt)
 [![Author](https://img.shields.io/badge/developer-Yash%20Nalawde-orange.svg)](#author)
@@ -15,13 +15,13 @@ Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, 
 
 ![Upgrade & Provisioning in Dark mode with image, targets and credentials on the left and five example switches on the right](assets/screenshots/main-dark.png)
 
-*Upgrade & Provisioning in v3.1.0, with synthetic device rows. Two switches are at the target version, two are mid-upgrade, and one is blocked by the reachability guard. Read the Stage and Detail columns before you close a maintenance window.*
+*Upgrade & Provisioning in v3.1.2, with synthetic device rows. Two switches are at the target version, two are mid-upgrade, and one is blocked by the reachability guard. Read the Stage and Detail columns before you close a maintenance window.*
 
 > [!NOTE]
-> **What's New in v3.1.1** (15 December 2026)
-> - **Factory ZTP that completes**: the ZTP script now gets its expected MD5, finds the DHCP interface (including Gi0/0 in Mgmt-vrf), and saves only after the image verifies, so a failed switch retries on its next boot.
-> - **DHCP that reaches the laptop**: replies always name the laptop as the gateway, go out on the selected adapter, can be limited to Cisco ZTP clients, and a warning appears when no request arrives within 2 minutes.
-> - **Follow-through after ZTP**: the app keeps checking each switch until it reports the target version, then removes the temporary install applet and laptop route and saves.
+> **What's New in v3.1.2** (15 December 2026)
+> - **Safer targets and logins**: zero-padded addresses such as `010.10.10.0/30` are rejected instead of expanding into another subnet, CSV imports keep only address cells, and SSH host keys are pinned on first use so credentials are never sent to a switch whose key changed.
+> - **Sturdier upgrades and ZTP**: one locked journal no longer cancels the batch, prompts are answered once, any drop after install is verified after reboot, image copies queue instead of being refused, and ZTP no longer saves the configuration before the image is verified.
+> - **Clearer screen**: errors show a warning in the status banner, Apply waits for image services, route and ZTP fields are labelled, and the device table lines up with its headers.
 >
 > See the full [Changelog](CHANGELOG.md) for complete release details.
 
@@ -45,10 +45,10 @@ Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, 
 
 Install the app on the Windows laptop you connect to the switches. Everything needed to run it is included; no separate .NET runtime is required.
 
-| Package | Download from the v3.1.1 release | How to start |
+| Package | Download from the v3.1.2 release | How to start |
 | --- | --- | --- |
-| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
-| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
+| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
+| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
 
 ### System requirements
 
@@ -58,18 +58,18 @@ Install the app on the Windows laptop you connect to the switches. Everything ne
 | Display | 1280 × 720 or larger. Use **Settings → Display Density** or Ctrl +, Ctrl - and Ctrl 0 on small or high-DPI screens. |
 | Switches | Cisco switches running IOS XE that support `install add file … activate commit`. Factory ZTP also needs Guest Shell support on the switch. |
 | Network access | SSH (TCP 22) from the laptop to every managed switch. ZTP and image services listen on UDP 67 (DHCP), UDP 69 (TFTP) and TCP 8080 (HTTP, configurable). Allow these in Windows Firewall on the maintenance interface. |
-| Storage | Free space for the image on the laptop, and at least about 700 MB free in switch flash. The app never deletes old images or packages to make room. |
+| Storage | Free space for the image on the laptop, and free switch flash of about twice the image size (at least 700 MB), because install mode keeps the image and unpacks its packages beside it. The app never deletes old images or packages to make room. |
 
 <details>
 <summary>Verify the installer download</summary>
 
-Compare the installer hash with the `sha256` field in the [v3.1.1 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.1/update_manifest.json):
+Compare the installer hash with the `sha256` field in the [v3.1.2 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/update_manifest.json):
 
 ```powershell
 Get-FileHash .\FirmwareUpgradeOrchestrator_Setup.exe -Algorithm SHA256
 ```
 
-The v3.1.1 installer is not code-signed, so Windows SmartScreen may show an Unknown Publisher warning.
+The v3.1.2 installer is not code-signed, so Windows SmartScreen may show an Unknown Publisher warning.
 
 </details>
 
@@ -106,9 +106,9 @@ Changing the image, version, targets, route or timing after you prepare a plan d
 | Single address | `192.0.2.11` | One switch |
 | CIDR block (/20 to /32) | `192.0.2.8/30` | Usable host addresses in the block |
 | Range | `192.0.2.20-25` or `192.0.2.20-192.0.2.25` | Every address in the range |
-| File import | **Import List...** | Addresses, blocks and ranges from a `.txt` or `.csv` file |
+| File import | **Import List...** | Addresses, blocks and ranges from a `.txt` or `.csv` file. Header and hostname cells are skipped and counted in the status line. |
 
-**Expand** rewrites the list as individual addresses so you can review it. **Discover Neighbor Switches** logs in to the listed seed switches, reads CDP and LLDP neighbors, and adds the switches it finds. IP phones, access points and endpoints are skipped. Use the optional subnet filter, such as `10.20.0.0/16`, to keep discovery inside the management range.
+Entries can be separated by new lines, commas, semicolons, spaces or tabs. Write octets without leading zeros: `010.10.10.1` is rejected rather than read as another address. The counter above the list shows valid addresses and how many entries are invalid. **Expand** rewrites the list as individual addresses so you can review it, and names any entry it cannot read. **Discover Neighbor Switches** logs in to the listed seed switches, reads CDP and LLDP neighbors, and adds the switches it finds. IP phones, access points and endpoints are skipped. Use the optional subnet filter, such as `10.20.0.0/16`, to keep discovery inside the management range.
 
 <a id="reachability"></a>
 
@@ -149,6 +149,8 @@ For one maintenance window, type the username, password and optional enable secr
 The vault is a single file encrypted with AES-256-GCM, with a key derived from your master password using PBKDF2-SHA256 and 600,000 iterations. It is stored at `%APPDATA%\FirmwareUpgradeOrchestrator\Credentials\vault.json`. Copy that file to another computer and unlock it with the same master password to move your saved logins.
 
 SSH login accepts both password and keyboard-interactive prompts. If no login gets privileged EXEC access, the switch is not touched.
+
+The first SSH host key seen for each address is remembered in `%LOCALAPPDATA%\FirmwareUpgrade\known_hosts.json`. If a switch later presents a different key, the connection is refused before any credential is sent, and the row names the file. After replacing a switch or regenerating its keys, remove its address from that file and retry. ZTP remembers keys only while its services run, because pool addresses are reused by different factory switches.
 
 <a id="results"></a>
 

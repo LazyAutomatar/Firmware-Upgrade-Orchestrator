@@ -4,6 +4,38 @@ Changes for Firmware Upgrade Orchestrator are tracked independently from the oth
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-15
+
+### Fixed
+- Target lists: an address with zero-padded octets, such as `010.10.10.0/30`, was read as octal and expanded into a different subnet (`8.10.10.x`). Such entries are now kept as typed and rejected by validation. Spaces and tabs now separate entries.
+- ZTP: monitor logins applied the management route with `write memory` while the switch was still copying the image. If the copy or MD5 check then failed, ZTP did not run again on the next boot. Monitor sessions now apply the route without saving it; it is saved once the target version is observed.
+- Upgrades: when one device's recovery journal could not be written (file locked or disk full), the whole batch was canceled, including devices mid-install. That device now stops on its own and the others carry on.
+- Updater: a `GITHUB_TOKEN`/`GH_TOKEN` was sent to any custom manifest or download host. It is now sent only to github.com and api.github.com.
+- CSV import counted header and hostname cells as targets, so the plan failed on `ip`. Import now keeps only address cells and reports how many cells it skipped.
+- Expand reported "Expanded N addresses" even when entries were invalid. It now lists the invalid entries, and the target count shows valid addresses only ("1 IP", "5 IPs · 2 invalid").
+- Stop Services is unavailable while a job runs, because stopping the image server mid-batch failed every remaining transfer.
+- SSH host keys are pinned on first use (`%LOCALAPPDATA%\FirmwareUpgrade\known_hosts.json`). A changed key is refused before authentication, and no other saved credential is tried. Previously any key was accepted and every vault credential could be sent to an impostor.
+- Copy and install prompts are answered once. An echoed prompt could trigger a second Enter or `y`, ending the MD5 check early or turning into an "install rejected".
+- Any connection drop after the install command (not just a closed socket) is treated as a possible reload and verified after reboot. SSH keep-alive is on.
+- Upgrades copy at most 8 images at once, and extra image requests wait for a free slot instead of being dropped. The ZTP bootstrap script never waits behind image downloads.
+- With "Answer only Cisco ZTP clients" on, a switch that already holds a lease is still answered when it renews without option 60 after its reload. A known client that requests a different address gets a DHCP NAK.
+- A dropped session or timeout while adding the management route no longer marks a switch as permanently blocked; only a rejected command does.
+- The free-flash check asks for about twice the image size, because install mode unpacks packages beside the image.
+- Apply is enabled only once image services run, and loading a settings file always clears the reviewed plan.
+- Journal writes are flushed to disk and retry a briefly locked rename. The ZTP monitor keeps one journal per switch instead of one per poll.
+- The DHCP pool may not contain the management route's next hop. Update downloads require a plain version number in the manifest.
+
+### Changed
+- The status banner shows a warning icon after an error instead of a green tick, and uses a quiet border.
+- The title bar activity bar is indeterminate instead of a fixed 50%.
+- Stat counters use theme colors that keep their contrast in Light mode. Headings use SemiBold instead of Bold.
+- The reachability route and ZTP pool fields have labels, so filled-in values stay identifiable. Example placeholders start with "e.g.".
+- Settings: plainer theme and scale option names.
+- The device table's text lines up with its headers, the event log follows the theme, and spacing sits on a 4px grid.
+- One pick-or-type field for the laptop address. Section icons are quiet, and the zoom pill uses icons.
+- Pages fit down to 880px wide before scrolling.
+- About links to the LazyAutomatar GitHub profile.
+
 ## [3.1.1] - 2026-12-15
 
 ### Fixed
