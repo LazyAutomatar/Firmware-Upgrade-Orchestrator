@@ -2,26 +2,27 @@
 
 # Firmware Upgrade Orchestrator
 
-[![Release Version](https://img.shields.io/badge/version-3.1.2-blue.svg)](CHANGELOG.md)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20|%2011-lightgrey.svg)](#downloads)
+[![Release Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](CHANGELOG.md)
+[![Platform](https://img.shields.io/badge/platform-Windows%20|%20Linux-lightgrey.svg)](#downloads)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-green.svg)](EULA.txt)
 [![Author](https://img.shields.io/badge/developer-Yash%20Nalawde-orange.svg)](#author)
 
 ---
 
-Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, from one Windows laptop. Point the app at an image, its vendor checksum and the exact target version. It inspects each switch, builds a plan you review, and only then copies, verifies, installs and reboots, writing a **recovery journal before every change** and checking the **exact version and network state after the reboot**. For factory-default switches, the built-in DHCP, HTTP and TFTP services run **Zero-Touch Provisioning** from the same window.
+Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, from one laptop. Point the app at an image, its vendor checksum and the exact target version. It inspects each switch, builds a plan you review, and only then copies, verifies, installs and reboots, writing a **recovery journal before every change** and checking the **exact version and network state after the reboot**. For factory-default switches, the built-in DHCP, HTTP and TFTP services run **Zero-Touch Provisioning** from the same window.
 
 [Downloads](#downloads) · [First upgrade](#quick-start) · [Feature guide](#feature-guide) · [Zero-Touch Provisioning](#ztp) · [Credentials](#security) · [Results](#results) · [Support](#support)
 
 ![Upgrade & Provisioning in Dark mode with image, targets and credentials on the left and five example switches on the right](assets/screenshots/main-dark.png)
 
-*Upgrade & Provisioning in v3.1.2, with synthetic device rows. Two switches are at the target version, two are mid-upgrade, and one is blocked by the reachability guard. Read the Stage and Detail columns before you close a maintenance window.*
+*Upgrade & Provisioning in v3.2.0, with synthetic device rows. Two switches are at the target version, two are mid-upgrade, and one is blocked by the reachability guard. Read the Stage and Detail columns before you close a maintenance window.*
 
 > [!NOTE]
-> **What's New in v3.1.2** (15 December 2026)
-> - **Safer targets and logins**: zero-padded addresses such as `010.10.10.0/30` are rejected instead of expanding into another subnet, CSV imports keep only address cells, and SSH host keys are pinned on first use so credentials are never sent to a switch whose key changed.
-> - **Sturdier upgrades and ZTP**: one locked journal no longer cancels the batch, prompts are answered once, any drop after install is verified after reboot, image copies queue instead of being refused, and ZTP no longer saves the configuration before the image is verified.
-> - **Clearer screen**: errors show a warning in the status banner, Apply waits for image services, route and ZTP fields are labelled, and the device table lines up with its headers.
+> **What's New in v3.2.0** (25 December 2026)
+> - **First Linux version**: earlier releases were for Windows only. The Linux package installs for your own user without root. See [Install on Linux](#linux) for what it needs before it can serve images.
+> - **Saved credentials are kept again**: versions 3.1.0 to 3.1.2 wrote an empty vault file, so saved logins were lost after locking or closing the app. They have to be entered again once; see [Credentials](#security).
+> - **More room for the pages**: the menu button is now in the title bar, and the empty strip above the menu is gone.
+> - The upgrade steps, the reachability guard, the checksum checks and the SSH host key check are the same as in v3.1.2.
 >
 > See the full [Changelog](CHANGELOG.md) for complete release details.
 
@@ -43,35 +44,63 @@ Upgrade a fleet of Cisco IOS XE switches, or bring factory-new switches online, 
 
 ## Download and install
 
-Install the app on the Windows laptop you connect to the switches. Everything needed to run it is included; no separate .NET runtime is required.
+Install the app on the Windows or Linux laptop you connect to the switches. Everything needed to run it is included; no separate .NET runtime is required.
 
-| Package | Download from the v3.1.2 release | How to start |
+| Package | Download from the v3.2.0 release | How to start |
 | --- | --- | --- |
-| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
-| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
+| Windows x64 installer | [Setup wizard](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.2.0/FirmwareUpgradeOrchestrator_Setup.exe) | Run the installer, then open **Firmware Upgrade Orchestrator** from Start. No administrator rights are needed to install. |
+| Windows x64, portable | [Portable ZIP](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.2.0/FirmwareUpgradeOrchestrator-win-x64.zip) | Extract the ZIP and run `FirmwareUpgradeOrchestrator.exe`. |
+| Linux x64 | [tar.gz](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.2.0/FirmwareUpgradeOrchestrator-linux-x64.tar.gz) | Extract and run `./install.sh`. See [Install on Linux](#linux). |
+| Linux ARM64 | [tar.gz](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.2.0/FirmwareUpgradeOrchestrator-linux-arm64.tar.gz) | As above. This package has not been tried on an ARM64 computer yet. |
 
 ### System requirements
 
 | Requirement | Details |
 | --- | --- |
-| Operating system | Windows 10 or Windows 11, 64-bit |
+| Operating system | Windows 10 or Windows 11, 64-bit, or a 64-bit Linux desktop |
 | Display | 1280 × 720 or larger. Use **Settings → Display Density** or Ctrl +, Ctrl - and Ctrl 0 on small or high-DPI screens. |
 | Switches | Cisco switches running IOS XE that support `install add file … activate commit`. Factory ZTP also needs Guest Shell support on the switch. |
-| Network access | SSH (TCP 22) from the laptop to every managed switch. ZTP and image services listen on UDP 67 (DHCP), UDP 69 (TFTP) and TCP 8080 (HTTP, configurable). Allow these in Windows Firewall on the maintenance interface. |
+| Network access | SSH (TCP 22) from the laptop to every managed switch. ZTP and image services listen on UDP 67 (DHCP), UDP 69 (TFTP) and TCP 8080 (HTTP, configurable). Allow these in the laptop's firewall on the maintenance interface. |
 | Storage | Free space for the image on the laptop, and free switch flash of about twice the image size (at least 700 MB), because install mode keeps the image and unpacks its packages beside it. The app never deletes old images or packages to make room. |
 
 <details>
-<summary>Verify the installer download</summary>
+<summary>Verify the download</summary>
 
-Compare the installer hash with the `sha256` field in the [v3.1.2 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.1.2/update_manifest.json):
+Compare the installer hash with the `sha256` field in the [v3.2.0 update manifest](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/download/v3.2.0/update_manifest.json):
 
 ```powershell
 Get-FileHash .\FirmwareUpgradeOrchestrator_Setup.exe -Algorithm SHA256
 ```
 
-The v3.1.2 installer is not code-signed, so Windows SmartScreen may show an Unknown Publisher warning.
+The v3.2.0 installer is not code-signed, so Windows may warn about an unknown publisher. If the hash is different, delete the file and download it again. The SHA-256 of every file, including the Linux packages, is listed in the [release notes](https://github.com/LazyAutomatar/Firmware-Upgrade-Orchestrator/releases/tag/v3.2.0). On Linux, compare it with `sha256sum <file>`.
 
 </details>
+
+<a id="linux"></a>
+
+### Install on Linux
+
+The Linux version is new in v3.2.0. Installing, starting, updating and removing it have been tested on x64. It has not been used on real switches yet, so try it in a lab first.
+
+1. Download `FirmwareUpgradeOrchestrator-linux-x64.tar.gz` (or `-linux-arm64.tar.gz`) from the table above.
+2. Extract it and run the installer. It needs no `sudo`:
+   ```bash
+   tar -xzf FirmwareUpgradeOrchestrator-linux-x64.tar.gz
+   cd linux-x64
+   ./install.sh
+   ```
+   The ARM64 archive extracts to `linux-arm64`.
+3. Start **Firmware Upgrade Orchestrator** from the applications menu, or run `firmwareupgradeorchestrator`. If that command is not found, use `~/.local/bin/firmwareupgradeorchestrator`.
+
+**Before you serve images or run ZTP**, allow normal users to open the ports for TFTP (69) and DHCP (67). Linux reserves them for root, and **Image Services** and **Factory ZTP** do not start without them. Inspecting switches works without this step.
+
+```bash
+sudo sysctl net.ipv4.ip_unprivileged_port_start=67
+```
+
+This applies to every program on the laptop and lasts until the next restart. To undo it earlier, run the same command with `1024`.
+
+**To update**, download and extract the newer archive and run its `./install.sh`. The app tells you about a new version, but on Linux it does not install it for you. **To remove the app**, run `~/.local/share/firmware-upgrade-orchestrator/uninstall.sh`. Both keep your settings, saved credentials, journals, known host keys and logs.
 
 <a id="quick-start"></a>
 
@@ -146,11 +175,13 @@ For one maintenance window, type the username, password and optional enable secr
 | **Lock Vault** or **Delete** | Locking clears key material from memory. Delete removes the selected preset. |
 | **Forgot Password? Erase & Reset Vault** | Erases a vault you can no longer unlock and starts a new one. |
 
-The vault is a single file encrypted with AES-256-GCM, with a key derived from your master password using PBKDF2-SHA256 and 600,000 iterations. It is stored at `%APPDATA%\FirmwareUpgradeOrchestrator\Credentials\vault.json`. Copy that file to another computer and unlock it with the same master password to move your saved logins.
+The vault is a single file encrypted with AES-256-GCM, with a key derived from your master password using PBKDF2-SHA256 and 600,000 iterations. It is stored at `%APPDATA%\FirmwareUpgradeOrchestrator\Credentials\vault.json` on Windows and `~/.config/FirmwareUpgradeOrchestrator/Credentials/vault.json` on Linux. Copy that file to another computer and unlock it with the same master password to move your saved logins.
+
+If you saved logins with version 3.1.0, 3.1.1 or 3.1.2, the vault file is empty and the app says so when you unlock it. Choose **Forgot Password? Erase & Reset Vault**, create a new vault and enter the logins again.
 
 SSH login accepts both password and keyboard-interactive prompts. If no login gets privileged EXEC access, the switch is not touched.
 
-The first SSH host key seen for each address is remembered in `%LOCALAPPDATA%\FirmwareUpgrade\known_hosts.json`. If a switch later presents a different key, the connection is refused before any credential is sent, and the row names the file. After replacing a switch or regenerating its keys, remove its address from that file and retry. ZTP remembers keys only while its services run, because pool addresses are reused by different factory switches.
+The first SSH host key seen for each address is remembered in `%LOCALAPPDATA%\FirmwareUpgrade\known_hosts.json` on Windows and `~/.local/share/FirmwareUpgrade/known_hosts.json` on Linux. If a switch later presents a different key, the connection is refused before any credential is sent, and the row names the file. After replacing a switch or regenerating its keys, remove its address from that file and retry. ZTP remembers keys only while its services run, because pool addresses are reused by different factory switches.
 
 <a id="results"></a>
 
@@ -179,7 +210,7 @@ The counters above the table total the rows that are at target, in progress and 
 
 ![Settings in Light mode with theme, UI scaling, settings files and recovery journals](assets/screenshots/settings-light.png)
 
-**Settings** holds the theme (**Dark** by default, **Light**, or **Follow System Mode**) and the display scale (Auto, or a fixed 75–125%). **Orchestration Settings → Save Settings...** writes the image path, target version, checksums, timing, reachability route and ZTP pool to a JSON file; **Load Settings...** restores it for the next window. Credentials are never saved in this file.
+**Settings** holds the theme (**Dark** by default, **Light**, or **Follow system**) and the display scale (Auto, or a fixed 75–125%). **Orchestration Settings → Save Settings...** writes the image path, target version, checksums, timing, reachability route and ZTP pool to a JSON file; **Load Settings...** restores it for the next window. Credentials are never saved in this file.
 
 <a id="journals"></a>
 
@@ -191,7 +222,7 @@ A recovery journal is written to the **Journal directory** before every device c
 
 ![About & System in Dark mode with version, update check and developer details](assets/screenshots/about-dark.png)
 
-The app checks for a newer release a few seconds after it starts. When one is available, an **Update** pill appears in the title bar; click it to open **About & System**. Open **Release Changelog & History** to read installed release notes offline, or click **Check for Updates** at any time. **Review Update** shows the incoming notes; **Download & Install** downloads the installer only from this project's GitHub Releases, verifies its SHA-256, closes the app, installs silently and reopens it. Stop provisioning services and let running upgrades finish first.
+The app checks for a newer release a few seconds after it starts. When one is available, an **Update** pill appears in the title bar; click it to open **About & System**. Open **Release Changelog & History** to read installed release notes offline, or click **Check for Updates** at any time. On Windows, **Review Update** shows the incoming notes, and **Download & Install** downloads the installer only from this project's GitHub Releases, verifies its SHA-256, closes the app, installs silently and reopens it. On Linux, **Open Release Downloads** opens the page with the new package. Stop provisioning services and let running upgrades finish first.
 
 <details>
 <summary>More screenshots</summary>

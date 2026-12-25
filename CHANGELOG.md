@@ -4,6 +4,24 @@ Changes for Firmware Upgrade Orchestrator are tracked independently from the oth
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-25
+
+### Added
+- First Linux version, for x64 and ARM64. `install.sh` installs it for your own user without root, adds it to the applications menu, and updates it when you run it again. `uninstall.sh` removes it. Settings, saved credentials, journals, known host keys and logs are kept in both cases.
+
+### Changed
+- New logo in the window, the applications menu, the installer and the packages.
+- The menu button moved into the title bar, so the empty strip above the menu is gone and the pages start higher.
+- Settings and About no longer mention Windows where the text also applies to Linux.
+- Neighbor discovery and the version comparison prepare their search patterns once instead of for every line. What they find is the same.
+
+### Fixed
+- **Saved credentials were lost in versions 3.1.0 to 3.1.2.** The downloadable program wrote an empty vault file, so saved logins were gone after locking the vault or closing the app, and unlocking failed with "Unsupported or damaged vault format". The vault is saved correctly again. Logins saved with those versions cannot be recovered: open Saved Credentials, choose "Erase & Reset Vault", create a new vault and enter them again. The app now explains this instead of only reporting a damaged file.
+- In a small window the Inspect, Prepare Plan and Apply buttons were squeezed out of view. The buttons now move to a second line.
+- The first menu entry and the "Secret Configured" column title are no longer cut off.
+
+The upgrade steps, reachability guard, checksum checks and SSH host key check are unchanged.
+
 ## [3.1.2] - 2026-12-15
 
 ### Fixed
